@@ -1,0 +1,975 @@
+<title>京都タカギ卸 情報站｜株式会社丸正髙木商店 調查視覺化</title>
+<style>
+  :root{
+    --ground:#FCFBF7; --card:#FFFFFF; --ink:#221E14; --ink2:#5C564A; --ink3:#8A8272;
+    --rule:#E7E2D6; --accent:#F2B705; --accent-ink:#1A1508;
+    --gold:#A07100; --pos:#00806A; --neg:#B4452C; --chip:#F5F1E6;
+    --shadow:0 1px 2px rgba(34,30,20,.06),0 4px 14px rgba(34,30,20,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ground:#171410; --card:#201C15; --ink:#F0EAD9; --ink2:#A69F8E; --ink3:#7A7364;
+      --rule:#332E23; --accent:#F2B705; --accent-ink:#1A1508;
+      --gold:#B58A1B; --pos:#1D9C82; --neg:#C96A45; --chip:#2A251B;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3);
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#171410; --card:#201C15; --ink:#F0EAD9; --ink2:#A69F8E; --ink3:#7A7364;
+    --rule:#332E23; --accent:#F2B705; --accent-ink:#1A1508;
+    --gold:#B58A1B; --pos:#1D9C82; --neg:#C96A45; --chip:#2A251B;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3);
+  }
+  :root[data-theme="light"]{
+    --ground:#FCFBF7; --card:#FFFFFF; --ink:#221E14; --ink2:#5C564A; --ink3:#8A8272;
+    --rule:#E7E2D6; --accent:#F2B705; --accent-ink:#1A1508;
+    --gold:#A07100; --pos:#00806A; --neg:#B4452C; --chip:#F5F1E6;
+    --shadow:0 1px 2px rgba(34,30,20,.06),0 4px 14px rgba(34,30,20,.05);
+  }
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important;animation:none!important} }
+  body{
+    background:var(--ground); color:var(--ink);
+    font-family:"Hiragino Sans","PingFang TC","PingFang SC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
+    line-height:1.75; margin:0;
+  }
+  .disp{font-family:Futura,"Avenir Next","Hiragino Sans","PingFang TC","PingFang SC",sans-serif}
+  .num{font-variant-numeric:tabular-nums}
+  .wrap{max-width:960px; margin:0 auto; padding:0 20px}
+  a{color:inherit}
+
+  /* ── nav ── */
+  nav{position:sticky; top:0; z-index:50; background:var(--ground); border-bottom:2px solid var(--ink)}
+  nav .wrap{display:flex; gap:2px 14px; align-items:center; flex-wrap:wrap; padding:9px 20px; font-size:12.5px}
+  nav .brand{font-weight:800; letter-spacing:.06em; margin-right:6px; display:flex; align-items:center; gap:7px}
+  nav .brand::before{content:""; width:13px; height:13px; background:var(--accent); border:2px solid var(--ink); display:inline-block}
+  nav a{ text-decoration:none; color:var(--ink2); padding:2px 2px; cursor:pointer}
+  nav a:hover,nav a:focus-visible{color:var(--ink); outline-offset:3px}
+  .langs{margin-left:auto; display:flex; gap:0; border:1.5px solid var(--ink)}
+  .langs button{
+    font:inherit; font-size:11px; font-weight:800; letter-spacing:.05em; cursor:pointer;
+    background:var(--ground); color:var(--ink2); border:none; padding:3px 9px; border-right:1.5px solid var(--ink);
+  }
+  .langs button:last-child{border-right:none}
+  .langs button[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink)}
+  .langs button:focus-visible{outline:2px solid var(--ink); outline-offset:1px}
+
+  .lang{display:none}
+  .lang.active{display:block}
+
+  /* ── hero ── */
+  header{padding:44px 0 8px}
+  .sign{
+    background:var(--accent); color:var(--accent-ink);
+    border:3px solid var(--ink); box-shadow:6px 6px 0 var(--ink);
+    padding:34px 34px 28px; position:relative;
+  }
+  .sign .eyebrow{font-size:12px; letter-spacing:.32em; font-weight:700; margin:0 0 10px}
+  .sign h1{font-size:clamp(34px,6.2vw,58px); line-height:1.12; margin:0 0 12px; font-weight:900; letter-spacing:.02em; text-wrap:balance}
+  .sign p.sub{margin:0; font-size:15.5px; font-weight:600; max-width:40em}
+  .sign .tag{
+    position:absolute; top:-14px; right:18px; background:var(--ink); color:var(--accent);
+    font-size:11.5px; font-weight:800; letter-spacing:.18em; padding:5px 12px;
+  }
+  .statstrip{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    border:3px solid var(--ink); border-top:none; background:var(--card); box-shadow:6px 6px 0 var(--ink);
+  }
+  .stat{padding:16px 18px 13px; border-right:1px solid var(--rule)}
+  .stat:last-child{border-right:none}
+  .stat b{display:block; font-size:26px; font-weight:800; line-height:1.15; letter-spacing:.01em}
+  .stat b small{font-size:14px; font-weight:700}
+  .stat span{font-size:12px; color:var(--ink2); letter-spacing:.08em}
+  .meta{font-size:12px; color:var(--ink3); margin:18px 2px 0}
+
+  /* ── sections ── */
+  section{padding:34px 0 6px}
+  h2{
+    font-size:22px; font-weight:800; letter-spacing:.05em; margin:0 0 6px;
+    display:flex; align-items:center; gap:12px;
+  }
+  h2::before{content:""; width:15px; height:15px; background:var(--accent); border:2.5px solid var(--ink); flex:none}
+  .lede{color:var(--ink2); font-size:14.5px; margin:0 0 20px; max-width:44em}
+  h3{font-size:15.5px; font-weight:800; margin:26px 0 10px; letter-spacing:.04em}
+
+  .card{background:var(--card); border:1.5px solid var(--rule); box-shadow:var(--shadow); padding:20px 22px}
+
+  table{border-collapse:collapse; width:100%; font-size:14px}
+  .tblwrap{overflow-x:auto}
+  th,td{text-align:left; padding:9px 14px 9px 0; border-bottom:1px solid var(--rule); vertical-align:top}
+  th{color:var(--ink2); font-weight:600; white-space:nowrap; width:9.5em}
+  tr:last-child th, tr:last-child td{border-bottom:none}
+
+  .grade{display:inline-block; font-size:11px; font-weight:800; padding:1px 8px; border:1.5px solid; border-radius:99px; margin-left:8px; vertical-align:1px; white-space:nowrap}
+  .g-v{color:var(--pos); border-color:var(--pos)}
+  .g-p{color:var(--gold); border-color:var(--gold)}
+
+  .who{display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .who .card{padding:16px 18px}
+  .who .yes{border:2.5px solid var(--ink); box-shadow:5px 5px 0 var(--accent)}
+  .who h4{margin:0 0 6px; font-size:14.5px}
+  .who p{margin:0; font-size:13px; color:var(--ink2)}
+  .pill{display:inline-block; font-size:10.5px; font-weight:800; letter-spacing:.12em; padding:2px 9px; margin-bottom:9px}
+  .pill.ok{background:var(--accent); color:var(--accent-ink); border:1.5px solid var(--ink)}
+  .pill.no{background:var(--chip); color:var(--ink2); border:1.5px solid var(--rule)}
+
+  .grid2{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .model .card h4{margin:0 0 8px; font-size:14.5px; display:flex; gap:8px; align-items:baseline}
+  .model .card h4 em{font-style:normal; color:var(--gold); font-weight:800; font-size:12px; letter-spacing:.1em}
+  .model .card p{margin:0; font-size:13.5px; color:var(--ink2)}
+  .flow{display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; margin-top:14px}
+  .flow .step{
+    flex:1 1 150px; background:var(--chip); border:1.5px solid var(--rule);
+    padding:12px 14px; font-size:13px; position:relative; display:flex; flex-direction:column; gap:3px;
+  }
+  .flow .step b{font-size:13.5px}
+  .flow .step span{color:var(--ink2); font-size:12px; line-height:1.55}
+  .flow .arr{align-self:center; color:var(--gold); font-weight:800; font-size:18px; flex:none}
+  .loopnote{font-size:12px; color:var(--ink3); margin-top:8px}
+
+  .stores{display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  .store{background:var(--card); border:1.5px solid var(--rule); box-shadow:var(--shadow); padding:15px 17px}
+  .store.new{border:2.5px solid var(--ink); box-shadow:5px 5px 0 var(--accent)}
+  .store h4{margin:0 0 4px; font-size:14.5px}
+  .store .addr{font-size:12.5px; color:var(--ink2); margin:0 0 3px}
+  .store .note{font-size:12px; color:var(--ink3); margin:0}
+  .newtag{display:inline-block; background:var(--ink); color:var(--accent); font-size:10.5px; font-weight:800; letter-spacing:.14em; padding:2px 8px; margin-left:6px; vertical-align:2px}
+
+  .tl{list-style:none; margin:0; padding:0 0 0 4px; border-left:2.5px solid var(--ink)}
+  .tl li{position:relative; padding:0 0 20px 24px}
+  .tl li::before{
+    content:""; position:absolute; left:-8.5px; top:7px; width:9px; height:9px;
+    background:var(--accent); border:2.5px solid var(--ink);
+  }
+  .tl time{font-weight:800; font-size:13px; letter-spacing:.04em; display:block}
+  .tl p{margin:2px 0 0; font-size:13.5px; color:var(--ink2); max-width:46em}
+
+  figure{margin:0 0 8px; background:var(--card); border:1.5px solid var(--rule); box-shadow:var(--shadow); padding:20px 22px 16px}
+  figcaption{font-size:14.5px; font-weight:800; margin-bottom:2px}
+  .figsub{font-size:12px; color:var(--ink2); margin:0 0 16px}
+  .bars{display:flex; flex-direction:column; gap:10px}
+  .brow{display:grid; grid-template-columns:9.5em 1fr; gap:12px; align-items:center; font-size:13px}
+  .brow .lab{text-align:right; color:var(--ink2); line-height:1.3}
+  .brow .lab b{color:var(--ink); font-weight:700}
+  .track{position:relative; height:22px; display:flex; align-items:center}
+  .bar{height:16px; background:var(--gold); border-radius:0 4px 4px 0; min-width:2px; position:relative; cursor:default}
+  .bar:hover,.bar:focus-visible{outline:2px solid var(--ink); outline-offset:1px}
+  .bar.hl{background:var(--accent); border:1.5px solid var(--ink); height:17px}
+  .val{font-size:12.5px; font-weight:700; margin-left:8px; white-space:nowrap}
+  .divg .brow{grid-template-columns:8.5em 1fr}
+  .divg .track{justify-content:flex-start}
+  .divg .zero{position:absolute; left:26%; top:-4px; bottom:-4px; width:1.5px; background:var(--rule)}
+  .divg .bar.pos{background:var(--pos); border-radius:0 4px 4px 0}
+  .divg .bar.neg{background:var(--neg); border-radius:4px 0 0 4px}
+  details.tv{margin:-2px 0 18px; font-size:13px}
+  details.tv summary{cursor:pointer; color:var(--ink3); font-size:12px; letter-spacing:.06em; padding:6px 2px}
+  details.tv table{margin-top:6px}
+  details.tv th{width:auto}
+  .chartnote{font-size:12px; color:var(--ink3); margin:10px 0 0}
+
+  #tip{
+    position:fixed; z-index:99; pointer-events:none; display:none;
+    background:var(--ink); color:var(--ground); font-size:12px; line-height:1.5;
+    padding:6px 10px; max-width:260px; box-shadow:var(--shadow);
+  }
+
+  .rlist{margin:0; padding:0; list-style:none; display:grid; gap:8px}
+  .rlist li{background:var(--card); border:1.5px solid var(--rule); padding:11px 15px; font-size:13.5px; display:flex; gap:10px}
+  .rlist li::before{font-weight:900; flex:none}
+  .rlist.risk li::before{content:"▲"; color:var(--neg)}
+  .rlist.opp li::before{content:"●"; color:var(--pos)}
+  .rlist b{font-weight:700}
+  .rlist span{color:var(--ink2)}
+
+  .src{font-size:12.5px; color:var(--ink2); columns:2 300px; column-gap:28px; margin:0; padding-left:18px}
+  .src li{margin-bottom:6px; break-inside:avoid}
+  .src a{color:var(--ink2); text-decoration-color:var(--rule)}
+  .src a:hover{color:var(--ink)}
+
+  footer{margin-top:44px; border-top:2.5px solid var(--ink); padding:20px 0 40px; font-size:12px; color:var(--ink3)}
+  footer .wrap{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap}
+</style>
+
+<nav aria-label="Sections">
+  <div class="wrap">
+    <span class="brand disp">タカギ卸</span>
+    <a data-go="profile" data-i18n="n1"></a>
+    <a data-go="model" data-i18n="n2"></a>
+    <a data-go="stores" data-i18n="n3"></a>
+    <a data-go="timeline" data-i18n="n4"></a>
+    <a data-go="market" data-i18n="n5"></a>
+    <a data-go="risk" data-i18n="n6"></a>
+    <a data-go="tw" data-i18n="n7"></a>
+    <a data-go="sources" data-i18n="n8"></a>
+    <span class="langs" role="group" aria-label="Language">
+      <button type="button" data-lang="tw" aria-pressed="true">繁體</button>
+      <button type="button" data-lang="cn" aria-pressed="false">简体</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </span>
+  </div>
+</nav>
+
+<!-- ════════════ 繁體中文 ════════════ -->
+<div class="lang active" id="lang-tw" lang="zh-Hant">
+<header>
+  <div class="wrap">
+    <div class="sign">
+      <span class="tag">卸売ひろば</span>
+      <p class="eyebrow">京都・現金問屋｜1929 年創業</p>
+      <h1 class="disp">黄色い建物のタカギ</h1>
+      <p class="sub">京都タカギ卸＝株式会社丸正髙木商店。菓子・食品・飲料・酒・日用品的自助式現金批發（Cash &amp; Carry），「1 個起就給批發價」，B2B 與一般客通吃的 96 年老鋪。</p>
+    </div>
+    <div class="statstrip num">
+      <div class="stat"><b>1929<small> 年</small></b><span>創業（2029 滿百年）</span></div>
+      <div class="stat"><b>55.9<small> 億円</small></b><span>營收（2024/1 期・自報）</span></div>
+      <div class="stat"><b>123<small> 名</small></b><span>員工（2025/12 市府資料）</span></div>
+      <div class="stat"><b>5<small> 據點</small></b><span>京都 4＋大阪高槻 1</span></div>
+      <div class="stat"><b>500<small> 家</small></b><span>B2B 客戶＋一般消費者</span></div>
+    </div>
+    <p class="meta">調查日 2026-07-18｜15 個來源、63 條候選事實、對抗式三票驗證｜標示：<span class="grade g-v">✓ 已驗證</span><span class="grade g-p">◆ 官方自報</span></p>
+  </div>
+</header>
+
+<div class="wrap">
+
+<section>
+  <h2>先認對人：三家「タカギ」不是同一家</h2>
+  <p class="lede">「タカギ」在日本是常見商號。本站對象是京都的批發商，與北九州的淨水器大廠無任何關係。</p>
+  <div class="who">
+    <div class="card yes">
+      <span class="pill ok">本站對象</span>
+      <h4>株式会社丸正髙木商店</h4>
+      <p>通稱タカギ卸／卸売ひろばタカギ。京都市中京区，菓子・食品批發。法人番號 8130001022667。</p>
+    </div>
+    <div class="card">
+      <span class="pill no">不同公司</span>
+      <h4>株式会社タカギ（北九州）</h4>
+      <p>福岡縣的淨水器・散水用品製造商。法人番號 7150001001240。</p>
+    </div>
+    <div class="card">
+      <span class="pill no">不同公司</span>
+      <h4>其他各地「株式会社タカギ」</h4>
+      <p>京都/大阪另有水栓、園藝等同名公司，皆非本調查對象。</p>
+    </div>
+  </div>
+</section>
+
+<section data-sec="profile">
+  <h2>公司概況</h2>
+  <p class="lede">家族傳承四代的京都老鋪批發商，登記資訊經公司官網＋京都市政府資料庫＋業界媒體三方交叉確認。</p>
+  <div class="card tblwrap">
+    <table>
+      <tr><th>正式名稱</th><td>株式会社丸正髙木商店（「髙」為異體字）<span class="grade g-v">✓</span></td></tr>
+      <tr><th>總部</th><td>〒604-8861 京都市中京区壬生神明町1-8｜TEL 075-801-0001<span class="grade g-v">✓</span></td></tr>
+      <tr><th>創業／設立</th><td class="num">1929 年（昭和 4）4 月創業；1960 年（昭和 35）4 月法人化<span class="grade g-v">✓</span></td></tr>
+      <tr><th>資本額</th><td class="num">1,000 萬日圓<span class="grade g-v">✓</span></td></tr>
+      <tr><th>代表人</th><td>高木良典——第四代社長，2023-06-06 就任（前任高木輝轉任顧問）<span class="grade g-v">✓</span></td></tr>
+      <tr><th>員工</th><td class="num">約 120–123 名（男 66／女 57，2025-12 京都市資料庫）<span class="grade g-v">✓</span></td></tr>
+      <tr><th>營收</th><td class="num">2020/1 期 47.5 億円 → 2024/1 期 55.9 億円（4 年 +18%）<span class="grade g-p">◆ 自報</span></td></tr>
+      <tr><th>營業區域</th><td>京都府全域＋滋賀縣一部；實體店延伸至大阪府高槻市<span class="grade g-p">◆</span></td></tr>
+      <tr><th>官網</th><td><a href="https://www.takagi-064.com/" rel="noopener">takagi-064.com</a>（B2B）＋<a href="https://takagi064store.com/" rel="noopener">takagi064store.com</a>（線上批發商城）</td></tr>
+    </table>
+  </div>
+</section>
+
+<section data-sec="model" class="model">
+  <h2>商業模式：自助式現金問屋</h2>
+  <p class="lede">「セルフサービスシステムの現金問屋」——自助選貨、現金結帳、客戶自運。這是傳統批發（開戶、起訂量、月結賒銷）的反面設計，也是它在營業利益率僅 1% 的行業活了 96 年的原因。</p>
+  <div class="grid2">
+    <div class="card"><h4>1 個起批發價 <em>B2B×B2C</em></h4><p>不需開設交易帳戶，一般消費者也能以批發價從 1 件買起。B2B 客戶約 500 家：超市、酒販店、學校醫院売店、土產店、錢湯、祭典販促公司、同業小批發（仲間卸）、海外輸出業者。</p></div>
+    <div class="card"><h4>現金交易 <em>零呆帳</em></h4><p>不賒銷、無應收帳款，在地零售客戶廢業潮中不會被倒帳拖死，現金流極佳。</p></div>
+    <div class="card"><h4>客戶自運 <em>免疫物流 2024</em></h4><p>Cash &amp; Carry 客戶自己載貨，天生避開司機加班上限造成的配送成本暴漲——這正是重創配送型批發的行業炸彈。</p></div>
+    <div class="card"><h4>8 萬品項倉庫 <em>一站購足</em></h4><p>店面展示約 4,500 品項，總部旁自有物流倉庫常備約 80,000 品項/箱：駄菓子、飲料酒類、泡麵冷凍、日用消耗品、活動景品與糖果組合。</p></div>
+  </div>
+
+  <h3>營運飛輪</h3>
+  <div class="flow" role="img" aria-label="營運飛輪：大量採購議價力→低進貨成本→1個起批發價吸引全客層→高來店頻率與現金周轉→支撐8萬品項庫存→一站購足強化依賴，回到更大採購量">
+    <div class="step"><b>大量採購議價力</b><span>大量仕入・大口対応（食品新聞認證的強項）</span></div>
+    <span class="arr">→</span>
+    <div class="step"><b>低進貨成本</b><span>撐得起「少量仕入れ・低価格」承諾</span></div>
+    <span class="arr">→</span>
+    <div class="step"><b>全客層湧入</b><span>1 個起批發價，B2B＋一般客高頻來店</span></div>
+    <span class="arr">→</span>
+    <div class="step"><b>現金快速周轉</b><span>支撐 8 萬品項的庫存廣度</span></div>
+    <span class="arr">→</span>
+    <div class="step"><b>一站購足依賴</b><span>品項越廣越離不開 → 採購量再放大 ↻</span></div>
+  </div>
+  <p class="loopnote">五大批發通路並行：外販卸（配送）・特販卸（特賣）・海外輸出・土産卸・イベント卸（活動商品），加上線上通販與觀光零售新業態。</p>
+</section>
+
+<section data-sec="stores">
+  <h2>據點（5 個零售據點＋總部倉庫）</h2>
+  <p class="lede">早期報導稱 4 據點——驗證時被駁回：2025 年 6 月新開觀光導向主題店後，正確數字是 5。</p>
+  <div class="stores">
+    <div class="store"><h4>三条店</h4><p class="addr">京都市中京区壬生天池町35-1</p><p class="note">旗艦 C&amp;C 賣場｜9:30–19:30</p></div>
+    <div class="store"><h4>桂店</h4><p class="addr">京都市西京区牛ヶ瀬奥の防町20</p><p class="note">C&amp;C 賣場｜9:30–19:00</p></div>
+    <div class="store"><h4>産直ひろば</h4><p class="addr">京都市西京区牛ヶ瀬奥の防町18</p><p class="note">農產物直賣所｜9:30–18:30</p></div>
+    <div class="store"><h4>高槻宮野店</h4><p class="addr">大阪府高槻市宮野町4-39</p><p class="note">唯一京都府外據點｜9:30–19:00</p></div>
+    <div class="store new"><h4>昭和レトロ横丁 駄菓子ワールド<span class="newtag">2025.6 NEW</span></h4><p class="addr">京都市中京区西ノ京栂尾町107（BiVi二条內）</p><p class="note">約 120 坪昭和復古駄菓子主題店，瞄準訪日觀光客——批發轉觀光零售的新業態</p></div>
+    <div class="store"><h4>本社＋物流倉庫</h4><p class="addr">京都市中京区壬生神明町1-8</p><p class="note">常備約 80,000 品項｜平日 9:00–17:00</p></div>
+  </div>
+</section>
+
+<section data-sec="timeline">
+  <h2>近期動態（2023–2026）</h2>
+  <p class="lede">綜合判讀：第四代接班後的積極擴張期——營收成長、新業態展店、持續徵才，無財務危機或行政處分紀錄。</p>
+  <ul class="tl num">
+    <li><time>2023-06</time><p>高木良典就任第四代社長，完成家族世代交接。<span class="grade g-v">✓</span></p></li>
+    <li><time>2023-08</time><p>食品新聞專訪：「黄色い建物タカギ」形象深植在地，大量仕入・大口対応為強項。</p></li>
+    <li><time>2024-01 期</time><p>營收 55.9 億円（vs 2020/1 期 47.5 億，成長約 18%）。<span class="grade g-p">◆ 自報</span></p></li>
+    <li><time>2024-03</time><p>獲認定「健康経営優良法人 2024」。<span class="grade g-v">✓</span></p></li>
+    <li><time>2025-06</time><p>於 BiVi二条 開設「昭和レトロ横丁 駄菓子ワールド」（約 120 坪），進軍訪日客觀光零售。<span class="grade g-v">✓</span></p></li>
+    <li><time>2025-12</time><p>京都市企業資料庫更新：員工 123 名，近期中途採用 6 名。<span class="grade g-v">✓</span></p></li>
+    <li><time>2026-01</time><p>官網發布冒名詐騙郵件警示——側面顯示營運與網站持續更新中。<span class="grade g-v">✓</span></p></li>
+    <li><time>2026-07</time><p>求人網站 50+ 職缺：店舗マネジメント月薪 25–30 萬、顧客サポート 30–40 萬（職涯含「仕入・海外営業」）——人力擴編中。</p></li>
+  </ul>
+</section>
+
+<section data-sec="market">
+  <h2>市場狀況</h2>
+  <p class="lede">日本批發業規模龐大且連 5 年成長（部分來自通膨），但食品批發是極薄利、大手寡占＋中小長尾的行業；タカギ的模式恰好對沖了三大結構壓力：去中間化、人口減少、物流 2024 問題。</p>
+
+  <figure>
+    <figcaption>タカギ營收成長</figcaption>
+    <p class="figsub">單位：億日圓（公司自報，2020/1 期 → 2024/1 期，+17.7%）</p>
+    <div class="bars num">
+      <div class="brow"><span class="lab"><b>2020/1 期</b></span><span class="track"><span class="bar" style="width:72%" tabindex="0" data-tip="2020 年 1 月期營收 47 億 5 千萬日圓（takagi064store.com 会社概要）"></span><span class="val">47.5</span></span></div>
+      <div class="brow"><span class="lab"><b>2024/1 期</b></span><span class="track"><span class="bar hl" style="width:84.7%" tabindex="0" data-tip="2024 年 1 月期營收 55 億 9 千萬日圓（takagi-064.com 会社概要）——4 年成長約 18%"></span><span class="val">55.9</span></span></div>
+    </div>
+  </figure>
+  <details class="tv"><summary>表格檢視</summary>
+    <table class="num"><tr><th>期別</th><th>營收（億円）</th></tr><tr><td>2020 年 1 月期</td><td>47.5</td></tr><tr><td>2024 年 1 月期</td><td>55.9</td></tr></table>
+  </details>
+
+  <figure>
+    <figcaption>與商社系食品批發大手的規模差</figcaption>
+    <p class="figsub">年營收，單位：兆日圓。タカギ約為龍頭的 1/430——但大手不做的長尾利基正是它的護城河</p>
+    <div class="bars num">
+      <div class="brow"><span class="lab">日本アクセス</span><span class="track"><span class="bar" style="width:82%" tabindex="0" data-tip="日本アクセス：約 2 兆 4,188 億円（伊藤忠系）"></span><span class="val">2.42</span></span></div>
+      <div class="brow"><span class="lab">国分グループ</span><span class="track"><span class="bar" style="width:71%" tabindex="0" data-tip="国分グループ：約 2.1 兆円"></span><span class="val">2.10</span></span></div>
+      <div class="brow"><span class="lab">三菱食品</span><span class="track"><span class="bar" style="width:70%" tabindex="0" data-tip="三菱食品：約 2 兆 764 億円"></span><span class="val">2.08</span></span></div>
+      <div class="brow"><span class="lab">加藤産業</span><span class="track"><span class="bar" style="width:40%" tabindex="0" data-tip="加藤産業：約 1 兆 1,700 億円"></span><span class="val">1.17</span></span></div>
+      <div class="brow"><span class="lab">伊藤忠食品</span><span class="track"><span class="bar" style="width:24%" tabindex="0" data-tip="伊藤忠食品：約 6,993 億円"></span><span class="val">0.70</span></span></div>
+      <div class="brow"><span class="lab"><b>タカギ卸</b></span><span class="track"><span class="bar hl" style="width:2px" tabindex="0" data-tip="丸正髙木商店：55.9 億円 ≒ 0.006 兆円——約為日本アクセス的 1/430"></span><span class="val">0.006</span></span></div>
+    </div>
+    <p class="chartnote">行業基準：食品批發龍頭營業利益率僅約 1% 出頭；中小批發（雇用 100 人以下）占全日本批發事業所數 99.1%。</p>
+  </figure>
+  <details class="tv"><summary>表格檢視</summary>
+    <table class="num"><tr><th>公司</th><th>年營收（兆円）</th></tr><tr><td>日本アクセス</td><td>2.42</td></tr><tr><td>国分グループ</td><td>2.10</td></tr><tr><td>三菱食品</td><td>2.08</td></tr><tr><td>加藤産業</td><td>1.17</td></tr><tr><td>伊藤忠食品</td><td>0.70</td></tr><tr><td>タカギ卸（丸正髙木商店）</td><td>0.006</td></tr></table>
+  </details>
+
+  <figure class="divg">
+    <figcaption>下游零售通路景氣（2025 年銷售額年增率）</figcaption>
+    <p class="figsub">單位：%（經產省商業動態統計）。量販通路強、百貨弱——タカギ服務的正是強的那一側</p>
+    <div class="bars num">
+      <div class="brow"><span class="lab">藥妝店</span><span class="track"><span class="zero"></span><span class="bar pos" style="margin-left:26%; width:55%" tabindex="0" data-tip="藥妝店 +5.5%，其中食品 +9.1%（占其銷售 1/3）——擴張最快的通路"></span><span class="val" style="color:var(--pos)">+5.5</span></span></div>
+      <div class="brow"><span class="lab">超市</span><span class="track"><span class="zero"></span><span class="bar pos" style="margin-left:26%; width:47%" tabindex="0" data-tip="超市 +4.7%（店舖數與單店銷售皆增）"></span><span class="val" style="color:var(--pos)">+4.7</span></span></div>
+      <div class="brow"><span class="lab">便利商店</span><span class="track"><span class="zero"></span><span class="bar pos" style="margin-left:26%; width:34%" tabindex="0" data-tip="便利商店 +3.4%"></span><span class="val" style="color:var(--pos)">+3.4</span></span></div>
+      <div class="brow"><span class="lab">百貨公司</span><span class="track"><span class="zero"></span><span class="bar neg" style="margin-left:8%; width:18%" tabindex="0" data-tip="百貨公司 −1.8%，5 年來首度下滑（高額品與入境客消費減少）"></span><span class="val" style="color:var(--neg)">−1.8</span></span></div>
+    </div>
+    <p class="chartnote">總體：2025 年日本商業販賣額約 635 兆円（年 +1.3%），批發業約占 3/4、連續 5 年增長；食品相關批發約 87 兆円量級。注意近年成長相當部分來自價格（通膨）因素。</p>
+  </figure>
+  <details class="tv"><summary>表格檢視</summary>
+    <table class="num"><tr><th>通路</th><th>2025 年增率</th></tr><tr><td>藥妝店</td><td>+5.5%（食品 +9.1%）</td></tr><tr><td>超市</td><td>+4.7%</td></tr><tr><td>便利商店</td><td>+3.4%</td></tr><tr><td>百貨公司</td><td>−1.8%</td></tr></table>
+  </details>
+</section>
+
+<section data-sec="risk">
+  <h2>風險與機會</h2>
+  <div class="grid2">
+    <div>
+      <h3 style="margin-top:0">風險・課題</h3>
+      <ul class="rlist risk">
+        <li><span><b>區域天花板：</b>營業範圍集中京阪（京都＋滋賀一部＋高槻），區域人口長期減少。</span></li>
+        <li><span><b>通膨擠壓：</b>低毛利業態對進貨漲價敏感，「低價」定位限制轉嫁能力。</span></li>
+        <li><span><b>轉型執行：</b>觀光零售（昭和レトロ横丁）是新能力領域，與批發本業邏輯不同。</span></li>
+        <li><span><b>大手下沉：</b>商社系批發若強攻關西中小客戶，價格戰難打。</span></li>
+        <li><span><b>資訊透明度：</b>非上市，財務僅自報數字，盡職調查需另行取得信用調查資料。</span></li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-top:0">結構性優勢</h3>
+      <ul class="rlist opp">
+        <li><span><b>去中間化去不掉它：</b>自有賣場＋B2C 終端，本身就是通路。</span></li>
+        <li><span><b>3S+P 全對應：</b>8 萬品項常備（Stock）、到店即買（Speed）、活動糖果組合企劃（Solution＋Product planning）——正是政策金融公庫提出的中小批發生存戰略。</span></li>
+        <li><span><b>客戶極度分散：</b>500 家＋一般客，錢湯、地蔵盆、學園祭這些長尾需求大手根本不做。</span></li>
+        <li><span><b>需求端多樣避險：</b>在地小店萎縮 → 用活動/祭典、觀光零售、海外輸出、線上通販補位。</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section data-sec="tw">
+  <h2>對台灣業者的意義</h2>
+  <div class="card">
+    <ul style="margin:0; padding-left:20px; font-size:14px">
+      <li style="margin-bottom:8px">官方明示<b>海外輸出</b>通路，且徵才職涯路徑含「海外営業」——對外國批發買家是開放的。</li>
+      <li style="margin-bottom:8px">「1 個起批發價、免開戶」＝<b>極低門檻的日本菓子／駄菓子／日用品試單管道</b>：先小量驗證品項，再談外販卸大口條件。</li>
+      <li style="margin-bottom:8px">活動景品、糖果組合的企劃能力，可對接台灣廟會／園遊會／企業活動場景。</li>
+      <li>聯絡：<b class="num">075-801-0001</b>（本社，平日 9:00–17:00）｜線上商城 <a href="https://takagi064store.com/" rel="noopener">takagi064store.com</a></li>
+    </ul>
+  </div>
+</section>
+
+<section data-sec="sources">
+  <h2>資料來源</h2>
+  <p class="lede">63 條候選事實 → 25 條完成三票對抗驗證 → 9 條確認、1 條駁回並修正（據點數 4→5）；營收等 ◆ 標示項為公司官方頁面自報、未完成三票投票。</p>
+  <h3>一手來源</h3>
+  <ol class="src">
+    <li><a href="https://www.takagi-064.com/" rel="noopener">タカギ卸官網（首頁／会社概要／採用情報／新着情報）</a></li>
+    <li><a href="https://takagi064store.com/" rel="noopener">線上批發商城 takagi064store.com（会社概要／店舗紹介）</a></li>
+    <li><a href="https://kigyo.city.kyoto.lg.jp/kyomachi/company/single/2361.php" rel="noopener">京都市「京のまち企業訪問」企業檔案（2025-12-17 更新）</a></li>
+    <li><a href="https://www.meti.go.jp/statistics/toppage/report/archive/kako/20260414_1.html" rel="noopener">経済産業省 商業動態統計「2025年小売業販売を振り返る」</a></li>
+    <li><a href="https://www.jfc.go.jp/n/findings/pdf/soukenrepo_14_10_31.pdf" rel="noopener">日本政策金融公庫総研「中小卸売業の生き残り戦略 3S+P」</a></li>
+  </ol>
+  <h3>二手來源</h3>
+  <ol class="src">
+    <li><a href="https://shokuhin.net/80748/2023/08/11/ryutu/orosi/" rel="noopener">食品新聞（2023-08-11）丸正高木商店社長專訪</a></li>
+    <li><a href="https://houjin.jp/c/8130001022667" rel="noopener">全國法人清單（法人番號 8130001022667）</a></li>
+    <li><a href="https://info.gbiz.go.jp/hojin/ichiran?hojinBango=7150001001240" rel="noopener">gBizINFO（同名排除：北九州タカギ）</a></li>
+    <li><a href="https://www.dreamnews.jp/press/0000322320/" rel="noopener">昭和レトロ横丁開幕新聞稿（DreamNews）</a></li>
+    <li>Indeed 京都府「卸売ひろばタカギ」求人（徵才動態旁證）</li>
+    <li><a href="https://free-lifestyle.com/food-wholesaler/" rel="noopener">食品卸売業界市場分析（部落格級，僅作量級參考）</a></li>
+  </ol>
+</section>
+
+</div>
+</div>
+
+<!-- ════════════ 简体中文 ════════════ -->
+<div class="lang" id="lang-cn" lang="zh-Hans">
+<header>
+  <div class="wrap">
+    <div class="sign">
+      <span class="tag">卸売ひろば</span>
+      <p class="eyebrow">京都・现金批发｜1929 年创业</p>
+      <h1 class="disp">黄色い建物のタカギ</h1>
+      <p class="sub">京都タカギ卸＝株式会社丸正髙木商店。零食・食品・饮料・酒・日用品的自助式现金批发（Cash &amp; Carry），「1 个起就给批发价」，B2B 与普通顾客通吃的 96 年老铺。</p>
+    </div>
+    <div class="statstrip num">
+      <div class="stat"><b>1929<small> 年</small></b><span>创业（2029 满百年）</span></div>
+      <div class="stat"><b>55.9<small> 亿日元</small></b><span>营收（2024/1 期・自报）</span></div>
+      <div class="stat"><b>123<small> 名</small></b><span>员工（2025/12 市府数据）</span></div>
+      <div class="stat"><b>5<small> 网点</small></b><span>京都 4＋大阪高槻 1</span></div>
+      <div class="stat"><b>500<small> 家</small></b><span>B2B 客户＋普通消费者</span></div>
+    </div>
+    <p class="meta">调查日 2026-07-18｜15 个来源、63 条候选事实、对抗式三票验证｜标注：<span class="grade g-v">✓ 已验证</span><span class="grade g-p">◆ 官方自报</span></p>
+  </div>
+</header>
+
+<div class="wrap">
+
+<section>
+  <h2>先认对人：三家「タカギ」不是同一家</h2>
+  <p class="lede">「タカギ」（Takagi）在日本是常见商号。本站对象是京都的批发商，与北九州的净水器大厂没有任何关系。</p>
+  <div class="who">
+    <div class="card yes">
+      <span class="pill ok">本站对象</span>
+      <h4>株式会社丸正髙木商店</h4>
+      <p>通称タカギ卸／卸売ひろばタカギ。京都市中京区，零食・食品批发。法人番号 8130001022667。</p>
+    </div>
+    <div class="card">
+      <span class="pill no">不同公司</span>
+      <h4>株式会社タカギ（北九州）</h4>
+      <p>福冈县的净水器・浇灌用品制造商。法人番号 7150001001240。</p>
+    </div>
+    <div class="card">
+      <span class="pill no">不同公司</span>
+      <h4>其他各地「株式会社タカギ」</h4>
+      <p>京都/大阪另有水龙头、园艺等同名公司，均非本调查对象。</p>
+    </div>
+  </div>
+</section>
+
+<section data-sec="profile">
+  <h2>公司概况</h2>
+  <p class="lede">家族传承四代的京都老铺批发商，登记信息经公司官网＋京都市政府数据库＋行业媒体三方交叉确认。</p>
+  <div class="card tblwrap">
+    <table>
+      <tr><th>正式名称</th><td>株式会社丸正髙木商店（「髙」为异体字）<span class="grade g-v">✓</span></td></tr>
+      <tr><th>总部</th><td>〒604-8861 京都市中京区壬生神明町1-8｜TEL 075-801-0001<span class="grade g-v">✓</span></td></tr>
+      <tr><th>创业／设立</th><td class="num">1929 年（昭和 4）4 月创业；1960 年（昭和 35）4 月法人化<span class="grade g-v">✓</span></td></tr>
+      <tr><th>注册资本</th><td class="num">1,000 万日元<span class="grade g-v">✓</span></td></tr>
+      <tr><th>代表人</th><td>高木良典——第四代社长，2023-06-06 就任（前任高木辉转任顾问）<span class="grade g-v">✓</span></td></tr>
+      <tr><th>员工</th><td class="num">约 120–123 名（男 66／女 57，2025-12 京都市数据库）<span class="grade g-v">✓</span></td></tr>
+      <tr><th>营收</th><td class="num">2020/1 期 47.5 亿日元 → 2024/1 期 55.9 亿日元（4 年 +18%）<span class="grade g-p">◆ 自报</span></td></tr>
+      <tr><th>营业区域</th><td>京都府全域＋滋贺县一部；实体店延伸至大阪府高槻市<span class="grade g-p">◆</span></td></tr>
+      <tr><th>官网</th><td><a href="https://www.takagi-064.com/" rel="noopener">takagi-064.com</a>（B2B）＋<a href="https://takagi064store.com/" rel="noopener">takagi064store.com</a>（在线批发商城）</td></tr>
+    </table>
+  </div>
+</section>
+
+<section data-sec="model" class="model">
+  <h2>商业模式：自助式现金批发</h2>
+  <p class="lede">「セルフサービスシステムの現金問屋」——自助选货、现金结账、客户自运。这是传统批发（开户、起订量、月结赊销）的反面设计，也是它在营业利润率仅 1% 的行业活了 96 年的原因。</p>
+  <div class="grid2">
+    <div class="card"><h4>1 个起批发价 <em>B2B×B2C</em></h4><p>无需开设交易账户，普通消费者也能以批发价从 1 件买起。B2B 客户约 500 家：超市、酒类零售店、学校医院小卖部、土特产店、澡堂、祭典促销公司、同业小批发（仲间卸）、海外出口商。</p></div>
+    <div class="card"><h4>现金交易 <em>零坏账</em></h4><p>不赊销、无应收账款，在本地零售客户歇业潮中不会被倒账拖垮，现金流极佳。</p></div>
+    <div class="card"><h4>客户自运 <em>免疫物流 2024</em></h4><p>Cash &amp; Carry 客户自己拉货，天生避开司机加班上限带来的配送成本暴涨——这正是重创配送型批发的行业炸弹。</p></div>
+    <div class="card"><h4>8 万品类仓库 <em>一站购齐</em></h4><p>门店陈列约 4,500 个品类，总部旁自有物流仓库常备约 80,000 品类/箱：怀旧零食、饮料酒类、方便面冷冻食品、日用消耗品、活动奖品与糖果套装。</p></div>
+  </div>
+
+  <h3>运营飞轮</h3>
+  <div class="flow" role="img" aria-label="运营飞轮：大量采购议价力→低进货成本→1个起批发价吸引全客层→高来店频率与现金周转→支撑8万品类库存→一站购齐强化依赖，回到更大采购量">
+    <div class="step"><b>大量采购议价力</b><span>大量进货・大宗对应（食品新闻认证的强项）</span></div>
+    <span class="arr">→</span>
+    <div class="step"><b>低进货成本</b><span>撑得起「少量进货・低价格」承诺</span></div>
+    <span class="arr">→</span>
+    <div class="step"><b>全客层涌入</b><span>1 个起批发价，B2B＋普通客高频到店</span></div>
+    <span class="arr">→</span>
+    <div class="step"><b>现金快速周转</b><span>支撑 8 万品类的库存广度</span></div>
+    <span class="arr">→</span>
+    <div class="step"><b>一站购齐依赖</b><span>品类越广越离不开 → 采购量再放大 ↻</span></div>
+  </div>
+  <p class="loopnote">五大批发渠道并行：外贩批发（配送）・特卖批发・海外出口・土特产批发・活动商品批发，加上在线商城与旅游零售新业态。</p>
+</section>
+
+<section data-sec="stores">
+  <h2>网点（5 个零售网点＋总部仓库）</h2>
+  <p class="lede">早期报道称 4 个网点——验证时被驳回：2025 年 6 月新开旅游导向主题店后，正确数字是 5。</p>
+  <div class="stores">
+    <div class="store"><h4>三条店</h4><p class="addr">京都市中京区壬生天池町35-1</p><p class="note">旗舰 C&amp;C 卖场｜9:30–19:30</p></div>
+    <div class="store"><h4>桂店</h4><p class="addr">京都市西京区牛ヶ瀬奥の防町20</p><p class="note">C&amp;C 卖场｜9:30–19:00</p></div>
+    <div class="store"><h4>产直广场</h4><p class="addr">京都市西京区牛ヶ瀬奥の防町18</p><p class="note">农产品直卖所｜9:30–18:30</p></div>
+    <div class="store"><h4>高槻宫野店</h4><p class="addr">大阪府高槻市宫野町4-39</p><p class="note">唯一京都府外网点｜9:30–19:00</p></div>
+    <div class="store new"><h4>昭和复古横丁 怀旧零食世界<span class="newtag">2025.6 NEW</span></h4><p class="addr">京都市中京区西ノ京栂尾町107（BiVi二条内）</p><p class="note">约 400㎡ 昭和复古怀旧零食主题店，瞄准访日游客——批发转旅游零售的新业态</p></div>
+    <div class="store"><h4>总部＋物流仓库</h4><p class="addr">京都市中京区壬生神明町1-8</p><p class="note">常备约 80,000 品类｜工作日 9:00–17:00</p></div>
+  </div>
+</section>
+
+<section data-sec="timeline">
+  <h2>近期动态（2023–2026）</h2>
+  <p class="lede">综合判断：第四代接班后的积极扩张期——营收增长、新业态开店、持续招聘，无财务危机或行政处分记录。</p>
+  <ul class="tl num">
+    <li><time>2023-06</time><p>高木良典就任第四代社长，完成家族代际交接。<span class="grade g-v">✓</span></p></li>
+    <li><time>2023-08</time><p>食品新闻专访：「黄色建筑タカギ」形象深入当地，大量进货・大宗对应为强项。</p></li>
+    <li><time>2024-01 期</time><p>营收 55.9 亿日元（vs 2020/1 期 47.5 亿，增长约 18%）。<span class="grade g-p">◆ 自报</span></p></li>
+    <li><time>2024-03</time><p>获认定「健康经营优良法人 2024」。<span class="grade g-v">✓</span></p></li>
+    <li><time>2025-06</time><p>在 BiVi二条 开设「昭和复古横丁 怀旧零食世界」（约 400㎡），进军访日游客旅游零售。<span class="grade g-v">✓</span></p></li>
+    <li><time>2025-12</time><p>京都市企业数据库更新：员工 123 名，近期社招 6 名。<span class="grade g-v">✓</span></p></li>
+    <li><time>2026-01</time><p>官网发布冒名诈骗邮件警示——侧面显示运营与网站持续更新中。<span class="grade g-v">✓</span></p></li>
+    <li><time>2026-07</time><p>招聘网站 50+ 职位：店铺管理月薪 25–30 万日元、客户支持 30–40 万（职业路径含「采购・海外营业」）——人力扩编中。</p></li>
+  </ul>
+</section>
+
+<section data-sec="market">
+  <h2>市场状况</h2>
+  <p class="lede">日本批发业规模庞大且连续 5 年增长（部分来自通胀），但食品批发是极薄利、巨头寡占＋中小长尾的行业；タカギ的模式恰好对冲了三大结构压力：去中间化、人口减少、物流 2024 问题。</p>
+
+  <figure>
+    <figcaption>タカギ营收增长</figcaption>
+    <p class="figsub">单位：亿日元（公司自报，2020/1 期 → 2024/1 期，+17.7%）</p>
+    <div class="bars num">
+      <div class="brow"><span class="lab"><b>2020/1 期</b></span><span class="track"><span class="bar" style="width:72%" tabindex="0" data-tip="2020 年 1 月期营收 47 亿 5 千万日元（takagi064store.com 会社概要）"></span><span class="val">47.5</span></span></div>
+      <div class="brow"><span class="lab"><b>2024/1 期</b></span><span class="track"><span class="bar hl" style="width:84.7%" tabindex="0" data-tip="2024 年 1 月期营收 55 亿 9 千万日元（takagi-064.com 会社概要）——4 年增长约 18%"></span><span class="val">55.9</span></span></div>
+    </div>
+  </figure>
+  <details class="tv"><summary>表格视图</summary>
+    <table class="num"><tr><th>期别</th><th>营收（亿日元）</th></tr><tr><td>2020 年 1 月期</td><td>47.5</td></tr><tr><td>2024 年 1 月期</td><td>55.9</td></tr></table>
+  </details>
+
+  <figure>
+    <figcaption>与商社系食品批发巨头的规模差</figcaption>
+    <p class="figsub">年营收，单位：万亿日元。タカギ约为龙头的 1/430——但巨头不做的长尾利基正是它的护城河</p>
+    <div class="bars num">
+      <div class="brow"><span class="lab">日本アクセス</span><span class="track"><span class="bar" style="width:82%" tabindex="0" data-tip="日本アクセス（日本Access）：约 2.42 万亿日元（伊藤忠系）"></span><span class="val">2.42</span></span></div>
+      <div class="brow"><span class="lab">国分グループ</span><span class="track"><span class="bar" style="width:71%" tabindex="0" data-tip="国分集团：约 2.1 万亿日元"></span><span class="val">2.10</span></span></div>
+      <div class="brow"><span class="lab">三菱食品</span><span class="track"><span class="bar" style="width:70%" tabindex="0" data-tip="三菱食品：约 2.08 万亿日元"></span><span class="val">2.08</span></span></div>
+      <div class="brow"><span class="lab">加藤产业</span><span class="track"><span class="bar" style="width:40%" tabindex="0" data-tip="加藤产业：约 1.17 万亿日元"></span><span class="val">1.17</span></span></div>
+      <div class="brow"><span class="lab">伊藤忠食品</span><span class="track"><span class="bar" style="width:24%" tabindex="0" data-tip="伊藤忠食品：约 6,993 亿日元"></span><span class="val">0.70</span></span></div>
+      <div class="brow"><span class="lab"><b>タカギ卸</b></span><span class="track"><span class="bar hl" style="width:2px" tabindex="0" data-tip="丸正髙木商店：55.9 亿日元 ≒ 0.006 万亿——约为日本アクセス的 1/430"></span><span class="val">0.006</span></span></div>
+    </div>
+    <p class="chartnote">行业基准：食品批发龙头营业利润率仅约 1% 出头；中小批发（雇用 100 人以下）占全日本批发事业所数 99.1%。</p>
+  </figure>
+  <details class="tv"><summary>表格视图</summary>
+    <table class="num"><tr><th>公司</th><th>年营收（万亿日元）</th></tr><tr><td>日本アクセス</td><td>2.42</td></tr><tr><td>国分集团</td><td>2.10</td></tr><tr><td>三菱食品</td><td>2.08</td></tr><tr><td>加藤产业</td><td>1.17</td></tr><tr><td>伊藤忠食品</td><td>0.70</td></tr><tr><td>タカギ卸（丸正髙木商店）</td><td>0.006</td></tr></table>
+  </details>
+
+  <figure class="divg">
+    <figcaption>下游零售渠道景气（2025 年销售额同比增速）</figcaption>
+    <p class="figsub">单位：%（经产省商业动态统计）。量贩渠道强、百货弱——タカギ服务的正是强的那一侧</p>
+    <div class="bars num">
+      <div class="brow"><span class="lab">药妆店</span><span class="track"><span class="zero"></span><span class="bar pos" style="margin-left:26%; width:55%" tabindex="0" data-tip="药妆店 +5.5%，其中食品 +9.1%（占其销售 1/3）——扩张最快的渠道"></span><span class="val" style="color:var(--pos)">+5.5</span></span></div>
+      <div class="brow"><span class="lab">超市</span><span class="track"><span class="zero"></span><span class="bar pos" style="margin-left:26%; width:47%" tabindex="0" data-tip="超市 +4.7%（门店数与单店销售均增）"></span><span class="val" style="color:var(--pos)">+4.7</span></span></div>
+      <div class="brow"><span class="lab">便利店</span><span class="track"><span class="zero"></span><span class="bar pos" style="margin-left:26%; width:34%" tabindex="0" data-tip="便利店 +3.4%"></span><span class="val" style="color:var(--pos)">+3.4</span></span></div>
+      <div class="brow"><span class="lab">百货商场</span><span class="track"><span class="zero"></span><span class="bar neg" style="margin-left:8%; width:18%" tabindex="0" data-tip="百货商场 −1.8%，5 年来首次下滑（高价品与入境客消费减少）"></span><span class="val" style="color:var(--neg)">−1.8</span></span></div>
+    </div>
+    <p class="chartnote">总体：2025 年日本商业销售额约 635 万亿日元（同比 +1.3%），批发业约占 3/4、连续 5 年增长；食品相关批发约 87 万亿日元量级。注意近年增长相当部分来自价格（通胀）因素。</p>
+  </figure>
+  <details class="tv"><summary>表格视图</summary>
+    <table class="num"><tr><th>渠道</th><th>2025 年增速</th></tr><tr><td>药妆店</td><td>+5.5%（食品 +9.1%）</td></tr><tr><td>超市</td><td>+4.7%</td></tr><tr><td>便利店</td><td>+3.4%</td></tr><tr><td>百货商场</td><td>−1.8%</td></tr></table>
+  </details>
+</section>
+
+<section data-sec="risk">
+  <h2>风险与机会</h2>
+  <div class="grid2">
+    <div>
+      <h3 style="margin-top:0">风险・课题</h3>
+      <ul class="rlist risk">
+        <li><span><b>区域天花板：</b>营业范围集中京阪（京都＋滋贺一部＋高槻），区域人口长期减少。</span></li>
+        <li><span><b>通胀挤压：</b>低毛利业态对进货涨价敏感，「低价」定位限制转嫁能力。</span></li>
+        <li><span><b>转型执行：</b>旅游零售（昭和复古横丁）是新能力领域，与批发主业逻辑不同。</span></li>
+        <li><span><b>巨头下沉：</b>商社系批发若强攻关西中小客户，价格战难打。</span></li>
+        <li><span><b>信息透明度：</b>非上市，财务仅自报数字，尽职调查需另行获取信用调查资料。</span></li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-top:0">结构性优势</h3>
+      <ul class="rlist opp">
+        <li><span><b>去中间化去不掉它：</b>自有卖场＋B2C 终端，本身就是渠道。</span></li>
+        <li><span><b>3S+P 全对应：</b>8 万品类常备（Stock）、到店即买（Speed）、活动糖果套装企划（Solution＋Product planning）——正是政策金融公库提出的中小批发生存战略。</span></li>
+        <li><span><b>客户极度分散：</b>500 家＋普通客，澡堂、地藏盆、学园祭这些长尾需求巨头根本不做。</span></li>
+        <li><span><b>需求端多元避险：</b>本地小店萎缩 → 用活动/祭典、旅游零售、海外出口、在线商城补位。</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section data-sec="tw">
+  <h2>对华语区业者的意义</h2>
+  <div class="card">
+    <ul style="margin:0; padding-left:20px; font-size:14px">
+      <li style="margin-bottom:8px">官方明示<b>海外出口</b>渠道，且招聘职业路径含「海外营业」——对外国批发买家是开放的。</li>
+      <li style="margin-bottom:8px">「1 个起批发价、免开户」＝<b>极低门槛的日本零食／怀旧零食／日用品试单渠道</b>：先小量验证品类，再谈外贩批发大宗条件。</li>
+      <li style="margin-bottom:8px">活动奖品、糖果套装的企划能力，可对接庙会／园游会／企业活动场景。</li>
+      <li>联系：<b class="num">075-801-0001</b>（总部，工作日 9:00–17:00）｜在线商城 <a href="https://takagi064store.com/" rel="noopener">takagi064store.com</a></li>
+    </ul>
+  </div>
+</section>
+
+<section data-sec="sources">
+  <h2>资料来源</h2>
+  <p class="lede">63 条候选事实 → 25 条完成三票对抗验证 → 9 条确认、1 条驳回并修正（网点数 4→5）；营收等 ◆ 标注项为公司官方页面自报、未完成三票投票。</p>
+  <h3>一手来源</h3>
+  <ol class="src">
+    <li><a href="https://www.takagi-064.com/" rel="noopener">タカギ卸官网（首页／会社概要／采用情报／新着情报）</a></li>
+    <li><a href="https://takagi064store.com/" rel="noopener">在线批发商城 takagi064store.com（会社概要／店铺介绍）</a></li>
+    <li><a href="https://kigyo.city.kyoto.lg.jp/kyomachi/company/single/2361.php" rel="noopener">京都市「京のまち企業訪問」企业档案（2025-12-17 更新）</a></li>
+    <li><a href="https://www.meti.go.jp/statistics/toppage/report/archive/kako/20260414_1.html" rel="noopener">经济产业省 商业动态统计「2025年小売業販売を振り返る」</a></li>
+    <li><a href="https://www.jfc.go.jp/n/findings/pdf/soukenrepo_14_10_31.pdf" rel="noopener">日本政策金融公库总研「中小卸売業の生き残り戦略 3S+P」</a></li>
+  </ol>
+  <h3>二手来源</h3>
+  <ol class="src">
+    <li><a href="https://shokuhin.net/80748/2023/08/11/ryutu/orosi/" rel="noopener">食品新闻（2023-08-11）丸正高木商店社长专访</a></li>
+    <li><a href="https://houjin.jp/c/8130001022667" rel="noopener">全国法人名录（法人番号 8130001022667）</a></li>
+    <li><a href="https://info.gbiz.go.jp/hojin/ichiran?hojinBango=7150001001240" rel="noopener">gBizINFO（同名排除：北九州タカギ）</a></li>
+    <li><a href="https://www.dreamnews.jp/press/0000322320/" rel="noopener">昭和复古横丁开业新闻稿（DreamNews）</a></li>
+    <li>Indeed 京都府「卸売ひろばタカギ」招聘（招聘动态旁证）</li>
+    <li><a href="https://free-lifestyle.com/food-wholesaler/" rel="noopener">食品批发行业市场分析（博客级，仅作量级参考）</a></li>
+  </ol>
+</section>
+
+</div>
+</div>
+
+<!-- ════════════ English ════════════ -->
+<div class="lang" id="lang-en" lang="en">
+<header>
+  <div class="wrap">
+    <div class="sign">
+      <span class="tag">CASH &amp; CARRY</span>
+      <p class="eyebrow">KYOTO · CASH WHOLESALER · EST. 1929</p>
+      <h1 class="disp">The Yellow Building "Takagi"</h1>
+      <p class="sub">Kyoto Takagi Oroshi = Marusho Takagi Shoten Co., Ltd. A self-service cash-and-carry wholesaler of confectionery, food, beverages, alcohol and daily goods — wholesale prices from a single unit, serving both trade buyers and the general public for 96 years.</p>
+    </div>
+    <div class="statstrip num">
+      <div class="stat"><b>1929</b><span>Founded (centennial in 2029)</span></div>
+      <div class="stat"><b>¥5.59<small>B</small></b><span>Revenue (FY2024/1, self-reported)</span></div>
+      <div class="stat"><b>123</b><span>Employees (city registry, 12/2025)</span></div>
+      <div class="stat"><b>5<small> stores</small></b><span>4 in Kyoto + 1 in Takatsuki</span></div>
+      <div class="stat"><b>500<small> B2B</small></b><span>clients + walk-in consumers</span></div>
+    </div>
+    <p class="meta">Researched 2026-07-18 | 15 sources, 63 candidate facts, adversarial 3-vote verification | Badges: <span class="grade g-v">✓ Verified</span><span class="grade g-p">◆ Self-reported</span></p>
+  </div>
+</header>
+
+<div class="wrap">
+
+<section>
+  <h2>Identify the right company: three different "Takagi"s</h2>
+  <p class="lede">"Takagi" is a common Japanese trade name. This site covers the Kyoto wholesaler — it has no relation to the water-purifier maker in Kitakyushu.</p>
+  <div class="who">
+    <div class="card yes">
+      <span class="pill ok">THIS SITE</span>
+      <h4>Marusho Takagi Shoten Co., Ltd.</h4>
+      <p>Trade names: Takagi Oroshi / Oroshiuri Hiroba Takagi. Nakagyo-ku, Kyoto. Confectionery &amp; food wholesale. Corporate no. 8130001022667.</p>
+    </div>
+    <div class="card">
+      <span class="pill no">DIFFERENT</span>
+      <h4>Takagi Co., Ltd. (Kitakyushu)</h4>
+      <p>Water purifier and garden-hose manufacturer in Fukuoka. Corporate no. 7150001001240.</p>
+    </div>
+    <div class="card">
+      <span class="pill no">DIFFERENT</span>
+      <h4>Other "Takagi Co., Ltd."s</h4>
+      <p>Faucet, gardening and other namesakes in Kyoto/Osaka — none are the subject of this research.</p>
+    </div>
+  </div>
+</section>
+
+<section data-sec="profile">
+  <h2>Company profile</h2>
+  <p class="lede">A fourth-generation family wholesaler in Kyoto. Registry facts cross-checked across the company's own sites, Kyoto City's official business database, and trade press.</p>
+  <div class="card tblwrap">
+    <table>
+      <tr><th>Legal name</th><td>株式会社丸正髙木商店 — Marusho Takagi Shoten Co., Ltd.<span class="grade g-v">✓</span></td></tr>
+      <tr><th>Head office</th><td>1-8 Mibu-Shinmei-cho, Nakagyo-ku, Kyoto 604-8861 | TEL +81-75-801-0001<span class="grade g-v">✓</span></td></tr>
+      <tr><th>Founded / incorp.</th><td class="num">Founded April 1929 (Showa 4); incorporated April 1960<span class="grade g-v">✓</span></td></tr>
+      <tr><th>Capital</th><td class="num">¥10 million<span class="grade g-v">✓</span></td></tr>
+      <tr><th>President</th><td>Yoshinori Takagi — 4th-generation president since June 6, 2023 (predecessor Akira Takagi now advisor)<span class="grade g-v">✓</span></td></tr>
+      <tr><th>Employees</th><td class="num">~120–123 (66 men / 57 women, Kyoto City registry 12/2025)<span class="grade g-v">✓</span></td></tr>
+      <tr><th>Revenue</th><td class="num">FY2020/1: ¥4.75B → FY2024/1: ¥5.59B (+18% over 4 years)<span class="grade g-p">◆ self-reported</span></td></tr>
+      <tr><th>Territory</th><td>Kyoto Prefecture + part of Shiga; retail reaches Takatsuki, Osaka<span class="grade g-p">◆</span></td></tr>
+      <tr><th>Websites</th><td><a href="https://www.takagi-064.com/" rel="noopener">takagi-064.com</a> (B2B) + <a href="https://takagi064store.com/" rel="noopener">takagi064store.com</a> (online wholesale store)</td></tr>
+    </table>
+  </div>
+</section>
+
+<section data-sec="model" class="model">
+  <h2>Business model: self-service cash wholesaler</h2>
+  <p class="lede">A "self-service cash tonya" — pick your own goods, pay cash, haul it yourself. The inverse of traditional wholesale (trade accounts, minimum orders, monthly credit), and the reason it has survived 96 years in an industry where operating margins run around 1%.</p>
+  <div class="grid2">
+    <div class="card"><h4>Wholesale price from 1 unit <em>B2B×B2C</em></h4><p>No trade account needed; consumers buy at wholesale prices from a single item. ~500 B2B clients: supermarkets, liquor stores, school/hospital/company kiosks, souvenir shops, bathhouses, festival-promotion firms, fellow small wholesalers, and export buyers.</p></div>
+    <div class="card"><h4>Cash only <em>Zero bad debt</em></h4><p>No credit sales, no receivables — immune to the wave of local-retailer closures that drags credit-based wholesalers down. Excellent cash flow.</p></div>
+    <div class="card"><h4>Customers self-haul <em>Immune to "Logistics 2024"</em></h4><p>Cash &amp; carry means customers transport goods themselves — sidestepping the delivery-cost explosion from Japan's truck-driver overtime caps, the shock hammering delivery-based wholesalers.</p></div>
+    <div class="card"><h4>80,000-SKU warehouse <em>One-stop</em></h4><p>~4,500 items on the shop floor, ~80,000 items/cases stocked in its own warehouse next to HQ: dagashi snacks, drinks &amp; alcohol, instant noodles, frozen food, daily consumables, event prizes and candy assortments.</p></div>
+  </div>
+
+  <h3>The operating flywheel</h3>
+  <div class="flow" role="img" aria-label="Flywheel: bulk buying power → low cost of goods → wholesale-from-1-unit attracts all buyers → high visit frequency and cash turnover → supports 80,000-SKU breadth → one-stop dependence grows purchasing volume further">
+    <div class="step"><b>Bulk buying power</b><span>Volume purchasing &amp; large-order handling (its trade-press-noted strength)</span></div>
+    <span class="arr">→</span>
+    <div class="step"><b>Low cost of goods</b><span>Funds the "small lots, low prices" promise</span></div>
+    <span class="arr">→</span>
+    <div class="step"><b>Every buyer type comes</b><span>Wholesale from 1 unit; B2B + consumers visit often</span></div>
+    <span class="arr">→</span>
+    <div class="step"><b>Fast cash turnover</b><span>Supports the 80,000-SKU breadth</span></div>
+    <span class="arr">→</span>
+    <div class="step"><b>One-stop dependence</b><span>Broader range → deeper reliance → bigger volumes ↻</span></div>
+  </div>
+  <p class="loopnote">Five wholesale channels run in parallel — delivery wholesale, special sales, overseas export, souvenir wholesale, event merchandise — plus the online store and a new tourism-retail format.</p>
+</section>
+
+<section data-sec="stores">
+  <h2>Locations (5 retail sites + HQ warehouse)</h2>
+  <p class="lede">Earlier reports said 4 locations — refuted in verification: after the tourism-oriented concept store opened in June 2025, the correct count is 5.</p>
+  <div class="stores">
+    <div class="store"><h4>Sanjo Store</h4><p class="addr">35-1 Mibu-Amaike-cho, Nakagyo-ku, Kyoto</p><p class="note">Flagship C&amp;C store | 9:30–19:30</p></div>
+    <div class="store"><h4>Katsura Store</h4><p class="addr">20 Ushigase-Okunobo-cho, Nishikyo-ku, Kyoto</p><p class="note">C&amp;C store | 9:30–19:00</p></div>
+    <div class="store"><h4>Sanchoku Hiroba</h4><p class="addr">18 Ushigase-Okunobo-cho, Nishikyo-ku, Kyoto</p><p class="note">Farm-direct produce market | 9:30–18:30</p></div>
+    <div class="store"><h4>Takatsuki Miyano Store</h4><p class="addr">4-39 Miyano-cho, Takatsuki, Osaka</p><p class="note">Only site outside Kyoto Pref. | 9:30–19:00</p></div>
+    <div class="store new"><h4>Showa Retro Yokocho "Dagashi World"<span class="newtag">2025.6 NEW</span></h4><p class="addr">107 Nishinokyo-Toganoo-cho, Nakagyo-ku (inside BiVi Nijo)</p><p class="note">~400 m² Showa-retro candy theme store aimed at inbound tourists — the wholesaler's leap into tourism retail</p></div>
+    <div class="store"><h4>HQ + logistics warehouse</h4><p class="addr">1-8 Mibu-Shinmei-cho, Nakagyo-ku, Kyoto</p><p class="note">~80,000 SKUs in stock | weekdays 9:00–17:00</p></div>
+  </div>
+</section>
+
+<section data-sec="timeline">
+  <h2>Recent developments (2023–2026)</h2>
+  <p class="lede">Overall read: an expansion phase under the fourth generation — growing revenue, a new store format, active hiring, and no record of financial distress or sanctions.</p>
+  <ul class="tl num">
+    <li><time>2023-06</time><p>Yoshinori Takagi becomes 4th-generation president, completing the family succession.<span class="grade g-v">✓</span></p></li>
+    <li><time>2023-08</time><p>Shokuhin Shimbun (trade press) profile: the "yellow building Takagi" is a local fixture; bulk purchasing and large-order handling cited as strengths.</p></li>
+    <li><time>FY2024/1</time><p>Revenue ¥5.59B (vs ¥4.75B in FY2020/1, ~+18%).<span class="grade g-p">◆ self-reported</span></p></li>
+    <li><time>2024-03</time><p>Certified as a "Health &amp; Productivity Management Outstanding Organization 2024".<span class="grade g-v">✓</span></p></li>
+    <li><time>2025-06</time><p>Opens "Showa Retro Yokocho Dagashi World" (~400 m²) at BiVi Nijo, entering inbound-tourism retail.<span class="grade g-v">✓</span></p></li>
+    <li><time>2025-12</time><p>Kyoto City database update: 123 employees; 6 recent mid-career hires.<span class="grade g-v">✓</span></p></li>
+    <li><time>2026-01</time><p>Website warns of phishing emails impersonating the company — a sign of ongoing, actively maintained operations.<span class="grade g-v">✓</span></p></li>
+    <li><time>2026-07</time><p>50+ job postings: store management ¥250–300k/mo, customer support ¥300–400k/mo (career paths include "purchasing / overseas sales") — headcount expanding.</p></li>
+  </ul>
+</section>
+
+<section data-sec="market">
+  <h2>Market context</h2>
+  <p class="lede">Japanese wholesale is huge and has grown five years running (partly inflation-driven), but food wholesale is razor-thin-margin, dominated by trading-house giants with a long tail of small firms. Takagi's model happens to hedge all three structural pressures: disintermediation, population decline, and the "Logistics 2024" problem.</p>
+
+  <figure>
+    <figcaption>Takagi revenue growth</figcaption>
+    <p class="figsub">¥ billions (self-reported, FY2020/1 → FY2024/1, +17.7%)</p>
+    <div class="bars num">
+      <div class="brow"><span class="lab"><b>FY2020/1</b></span><span class="track"><span class="bar" style="width:72%" tabindex="0" data-tip="FY ending Jan 2020: ¥4.75B (takagi064store.com company profile)"></span><span class="val">4.75</span></span></div>
+      <div class="brow"><span class="lab"><b>FY2024/1</b></span><span class="track"><span class="bar hl" style="width:84.7%" tabindex="0" data-tip="FY ending Jan 2024: ¥5.59B (takagi-064.com company profile) — ~18% growth in 4 years"></span><span class="val">5.59</span></span></div>
+    </div>
+  </figure>
+  <details class="tv"><summary>Table view</summary>
+    <table class="num"><tr><th>Fiscal year</th><th>Revenue (¥B)</th></tr><tr><td>FY ending Jan 2020</td><td>4.75</td></tr><tr><td>FY ending Jan 2024</td><td>5.59</td></tr></table>
+  </details>
+
+  <figure>
+    <figcaption>Scale gap vs the trading-house food-wholesale giants</figcaption>
+    <p class="figsub">Annual revenue, ¥ trillions. Takagi is ~1/430 the size of the leader — but the long-tail niches the giants ignore are exactly its moat</p>
+    <div class="bars num">
+      <div class="brow"><span class="lab">Nihon Access</span><span class="track"><span class="bar" style="width:82%" tabindex="0" data-tip="Nihon Access: ~¥2.42T (Itochu group)"></span><span class="val">2.42</span></span></div>
+      <div class="brow"><span class="lab">Kokubu Group</span><span class="track"><span class="bar" style="width:71%" tabindex="0" data-tip="Kokubu Group: ~¥2.1T"></span><span class="val">2.10</span></span></div>
+      <div class="brow"><span class="lab">Mitsubishi Shokuhin</span><span class="track"><span class="bar" style="width:70%" tabindex="0" data-tip="Mitsubishi Shokuhin: ~¥2.08T"></span><span class="val">2.08</span></span></div>
+      <div class="brow"><span class="lab">Kato Sangyo</span><span class="track"><span class="bar" style="width:40%" tabindex="0" data-tip="Kato Sangyo: ~¥1.17T"></span><span class="val">1.17</span></span></div>
+      <div class="brow"><span class="lab">Itochu Shokuhin</span><span class="track"><span class="bar" style="width:24%" tabindex="0" data-tip="Itochu Shokuhin: ~¥699B"></span><span class="val">0.70</span></span></div>
+      <div class="brow"><span class="lab"><b>Takagi</b></span><span class="track"><span class="bar hl" style="width:2px" tabindex="0" data-tip="Marusho Takagi Shoten: ¥5.59B ≈ ¥0.006T — about 1/430 of Nihon Access"></span><span class="val">0.006</span></span></div>
+    </div>
+    <p class="chartnote">Industry baseline: leading food wholesalers run operating margins of ~1%; small &amp; mid-size wholesalers (≤100 employees) account for 99.1% of all wholesale establishments in Japan.</p>
+  </figure>
+  <details class="tv"><summary>Table view</summary>
+    <table class="num"><tr><th>Company</th><th>Revenue (¥T)</th></tr><tr><td>Nihon Access</td><td>2.42</td></tr><tr><td>Kokubu Group</td><td>2.10</td></tr><tr><td>Mitsubishi Shokuhin</td><td>2.08</td></tr><tr><td>Kato Sangyo</td><td>1.17</td></tr><tr><td>Itochu Shokuhin</td><td>0.70</td></tr><tr><td>Takagi (Marusho Takagi Shoten)</td><td>0.006</td></tr></table>
+  </details>
+
+  <figure class="divg">
+    <figcaption>Downstream retail channels (2025 YoY sales growth)</figcaption>
+    <p class="figsub">% (METI Current Survey of Commerce). Volume channels strong, department stores weak — Takagi serves the strong side</p>
+    <div class="bars num">
+      <div class="brow"><span class="lab">Drugstores</span><span class="track"><span class="zero"></span><span class="bar pos" style="margin-left:26%; width:55%" tabindex="0" data-tip="Drugstores +5.5%; food within them +9.1% (a third of drugstore sales) — the fastest-expanding channel"></span><span class="val" style="color:var(--pos)">+5.5</span></span></div>
+      <div class="brow"><span class="lab">Supermarkets</span><span class="track"><span class="zero"></span><span class="bar pos" style="margin-left:26%; width:47%" tabindex="0" data-tip="Supermarkets +4.7% (both store count and per-store sales up)"></span><span class="val" style="color:var(--pos)">+4.7</span></span></div>
+      <div class="brow"><span class="lab">Convenience</span><span class="track"><span class="zero"></span><span class="bar pos" style="margin-left:26%; width:34%" tabindex="0" data-tip="Convenience stores +3.4%"></span><span class="val" style="color:var(--pos)">+3.4</span></span></div>
+      <div class="brow"><span class="lab">Dept. stores</span><span class="track"><span class="zero"></span><span class="bar neg" style="margin-left:8%; width:18%" tabindex="0" data-tip="Department stores −1.8%, first decline in 5 years (weaker luxury and inbound spending)"></span><span class="val" style="color:var(--neg)">−1.8</span></span></div>
+    </div>
+    <p class="chartnote">Overall: Japan's 2025 commercial sales ≈ ¥635T (+1.3% YoY), wholesale ≈ 3/4 of it, up five years straight; food-related wholesale is an ~¥87T market. Note that much of recent growth is price (inflation), not volume.</p>
+  </figure>
+  <details class="tv"><summary>Table view</summary>
+    <table class="num"><tr><th>Channel</th><th>2025 growth</th></tr><tr><td>Drugstores</td><td>+5.5% (food +9.1%)</td></tr><tr><td>Supermarkets</td><td>+4.7%</td></tr><tr><td>Convenience stores</td><td>+3.4%</td></tr><tr><td>Department stores</td><td>−1.8%</td></tr></table>
+  </details>
+</section>
+
+<section data-sec="risk">
+  <h2>Risks &amp; strengths</h2>
+  <div class="grid2">
+    <div>
+      <h3 style="margin-top:0">Risks &amp; challenges</h3>
+      <ul class="rlist risk">
+        <li><span><b>Regional ceiling:</b> business concentrated in Kyoto–Osaka (Kyoto + part of Shiga + Takatsuki), where population is in long-term decline.</span></li>
+        <li><span><b>Inflation squeeze:</b> a thin-margin format is sensitive to input-price rises, and the low-price positioning limits pass-through.</span></li>
+        <li><span><b>Execution risk:</b> tourism retail (Showa Retro Yokocho) is a new capability, run on a different logic than wholesale.</span></li>
+        <li><span><b>Giants moving down-market:</b> if trading-house wholesalers push into Kansai's small accounts, a price war would be hard to win.</span></li>
+        <li><span><b>Transparency:</b> privately held; financials are self-reported — due diligence would need credit-agency data (e.g. Teikoku Databank).</span></li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Structural strengths</h3>
+      <ul class="rlist opp">
+        <li><span><b>Disintermediation can't cut it out:</b> it owns stores and serves consumers directly — it <i>is</i> the channel.</span></li>
+        <li><span><b>Textbook 3S+P:</b> 80,000 SKUs on hand (Stock), buy-now availability (Speed), event candy-set planning (Solution + Product planning) — exactly the small-wholesaler survival strategy defined by the Japan Finance Corporation.</span></li>
+        <li><span><b>Extremely dispersed customers:</b> 500 accounts plus walk-ins; bathhouses, Jizo-bon festivals and school fairs are long-tail demand the giants simply don't serve.</span></li>
+        <li><span><b>Diversified demand:</b> as local shops shrink, events/festivals, tourism retail, exports and e-commerce fill the gap.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section data-sec="tw">
+  <h2>For overseas buyers</h2>
+  <div class="card">
+    <ul style="margin:0; padding-left:20px; font-size:14px">
+      <li style="margin-bottom:8px">The company explicitly operates an <b>overseas export</b> channel, and its job ads list "overseas sales" as a career path — it is open to foreign trade buyers.</li>
+      <li style="margin-bottom:8px">"Wholesale price from 1 unit, no trade account" = <b>an ultra-low-barrier way to trial Japanese confectionery, dagashi and daily goods</b>: validate items in small lots first, then negotiate volume delivery-wholesale terms.</li>
+      <li style="margin-bottom:8px">Its event-prize and candy-assortment planning maps well onto temple fairs, school festivals and corporate events abroad.</li>
+      <li>Contact: <b class="num">+81-75-801-0001</b> (HQ, weekdays 9:00–17:00 JST) | online store <a href="https://takagi064store.com/" rel="noopener">takagi064store.com</a></li>
+    </ul>
+  </div>
+</section>
+
+<section data-sec="sources">
+  <h2>Sources</h2>
+  <p class="lede">63 candidate facts → 25 completed adversarial 3-vote verification → 9 confirmed, 1 refuted and corrected (store count 4→5); items marked ◆ (e.g. revenue) are self-reported on official company pages and did not complete voting.</p>
+  <h3>Primary sources</h3>
+  <ol class="src">
+    <li><a href="https://www.takagi-064.com/" rel="noopener">Takagi Oroshi official site (home / company / recruitment / news)</a></li>
+    <li><a href="https://takagi064store.com/" rel="noopener">Online wholesale store takagi064store.com (company / stores)</a></li>
+    <li><a href="https://kigyo.city.kyoto.lg.jp/kyomachi/company/single/2361.php" rel="noopener">Kyoto City business directory profile (updated 2025-12-17)</a></li>
+    <li><a href="https://www.meti.go.jp/statistics/toppage/report/archive/kako/20260414_1.html" rel="noopener">METI Current Survey of Commerce, "2025 retail sales in review"</a></li>
+    <li><a href="https://www.jfc.go.jp/n/findings/pdf/soukenrepo_14_10_31.pdf" rel="noopener">Japan Finance Corp. research report: SME wholesaler survival strategy "3S+P"</a></li>
+  </ol>
+  <h3>Secondary sources</h3>
+  <ol class="src">
+    <li><a href="https://shokuhin.net/80748/2023/08/11/ryutu/orosi/" rel="noopener">Shokuhin Shimbun (2023-08-11) interview with the president</a></li>
+    <li><a href="https://houjin.jp/c/8130001022667" rel="noopener">National corporate registry listing (no. 8130001022667)</a></li>
+    <li><a href="https://info.gbiz.go.jp/hojin/ichiran?hojinBango=7150001001240" rel="noopener">gBizINFO (namesake exclusion: Takagi of Kitakyushu)</a></li>
+    <li><a href="https://www.dreamnews.jp/press/0000322320/" rel="noopener">Showa Retro Yokocho opening press release (DreamNews)</a></li>
+    <li>Indeed Kyoto job listings for "Oroshiuri Hiroba Takagi" (hiring-activity evidence)</li>
+    <li><a href="https://free-lifestyle.com/food-wholesaler/" rel="noopener">Food-wholesale industry analysis (blog-grade; order-of-magnitude only)</a></li>
+  </ol>
+</section>
+
+</div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span data-i18n="f1"></span>
+    <span data-i18n="f2"></span>
+  </div>
+</footer>
+
+<div id="tip" role="tooltip"></div>
+<script>
+  (function(){
+    var STR = {
+      tw: { n1:"公司概況", n2:"商業模式", n3:"據點", n4:"動態", n5:"市場", n6:"風險機會", n7:"台灣視角", n8:"來源",
+            f1:"京都タカギ卸 調查視覺化｜資料截至 2026-07-18", f2:"本站為調查整理，非丸正髙木商店官方網站",
+            title:"京都タカギ卸 情報站｜株式会社丸正髙木商店 調查視覺化" },
+      cn: { n1:"公司概况", n2:"商业模式", n3:"网点", n4:"动态", n5:"市场", n6:"风险机会", n7:"华语区视角", n8:"来源",
+            f1:"京都タカギ卸 调查可视化｜数据截至 2026-07-18", f2:"本站为调查整理，非丸正髙木商店官方网站",
+            title:"京都タカギ卸 情报站｜株式会社丸正髙木商店 调查可视化" },
+      en: { n1:"Profile", n2:"Business model", n3:"Locations", n4:"Timeline", n5:"Market", n6:"Risks", n7:"For buyers", n8:"Sources",
+            f1:"Kyoto Takagi Oroshi research visualization | data as of 2026-07-18", f2:"An independent research summary — not the official site of Marusho Takagi Shoten",
+            title:"Kyoto Takagi Oroshi | Marusho Takagi Shoten Research Visualization" }
+    };
+    var current = 'tw';
+    function setLang(code){
+      if(!STR[code]) return;
+      current = code;
+      document.querySelectorAll('.lang').forEach(function(el){
+        el.classList.toggle('active', el.id === 'lang-'+code);
+      });
+      document.querySelectorAll('.langs button').forEach(function(b){
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === code));
+      });
+      document.querySelectorAll('[data-i18n]').forEach(function(el){
+        var v = STR[code][el.getAttribute('data-i18n')];
+        if(v) el.textContent = v;
+      });
+      document.title = STR[code].title;
+      document.documentElement.setAttribute('lang', code === 'en' ? 'en' : (code === 'cn' ? 'zh-Hans' : 'zh-Hant'));
+      try{ localStorage.setItem('takagi-lang', code); }catch(e){}
+    }
+    document.querySelectorAll('.langs button').forEach(function(b){
+      b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang')); });
+    });
+    document.querySelectorAll('nav a[data-go]').forEach(function(a){
+      a.addEventListener('click', function(ev){
+        ev.preventDefault();
+        var target = document.querySelector('#lang-'+current+' [data-sec="'+a.getAttribute('data-go')+'"]');
+        if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+      });
+      a.setAttribute('tabindex','0');
+      a.addEventListener('keydown', function(ev){ if(ev.key==='Enter') a.click(); });
+    });
+    var saved = null;
+    try{ saved = localStorage.getItem('takagi-lang'); }catch(e){}
+    setLang(saved || 'tw');
+
+    var tip = document.getElementById('tip');
+    function show(e){
+      var t = e.currentTarget.getAttribute('data-tip');
+      if(!t) return;
+      tip.textContent = t; tip.style.display = 'block';
+      move(e);
+    }
+    function move(e){
+      var x = (e.clientX||0)+14, y = (e.clientY||0)+16;
+      if(x + tip.offsetWidth > window.innerWidth - 8) x = e.clientX - tip.offsetWidth - 10;
+      if(y + tip.offsetHeight > window.innerHeight - 8) y = e.clientY - tip.offsetHeight - 10;
+      tip.style.left = x+'px'; tip.style.top = y+'px';
+    }
+    function hide(){ tip.style.display = 'none'; }
+    document.querySelectorAll('[data-tip]').forEach(function(el){
+      el.addEventListener('mouseenter', show);
+      el.addEventListener('mousemove', move);
+      el.addEventListener('mouseleave', hide);
+      el.addEventListener('focus', function(){
+        var r = el.getBoundingClientRect();
+        tip.textContent = el.getAttribute('data-tip'); tip.style.display='block';
+        tip.style.left = Math.min(r.left, window.innerWidth - 270)+'px';
+        tip.style.top = (r.bottom + 8)+'px';
+      });
+      el.addEventListener('blur', hide);
+    });
+  })();
+</script>
